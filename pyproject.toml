@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strategos-sun-tzu-lencioni"
+version = "0.1.0"
+description = "Strategic Engineering Intelligence: Sun Tzu Force-Concentration, Lencioni 5-Dysfunctions PR Health, Conway's-Law Lumen Isomorphism, and Looking-Glass Payoff Solver"
+readme = "README.md"
+authors = [
+  { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
+]
+license = "Apache-2.0"
+requires-python = ">=3.11"
+keywords = [
+  "strategy",
+  "sun-tzu",
+  "lencioni",
+  "conways-law",
+  "game-theory",
+  "engineering-management",
+  "architecture"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Typing :: Typed"
+]
+dependencies = []
+
+[project.scripts]
+strategos-sun-tzu-lencioni = "strategos_sun_tzu_lencioni.cli:main"
+strategos-sun-tzu-lencioni-mcp = "strategos_sun_tzu_lencioni.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+strategos_sun_tzu_lencioni = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
