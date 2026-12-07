@@ -12,3 +12,8 @@ build/
 *.db-wal
 *.db-shm
 .env
+
+.hypothesis/
+target/
+rust/target/
+*.so

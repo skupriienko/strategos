@@ -38,6 +38,12 @@ dependencies = []
 strategos-sun-tzu-lencioni = "strategos_sun_tzu_lencioni.cli:main"
 strategos-sun-tzu-lencioni-mcp = "strategos_sun_tzu_lencioni.mcp_server:main"
 
+[project.urls]
+Homepage = "https://github.com/skupriienko/strategos-sun-tzu-lencioni"
+Repository = "https://github.com/skupriienko/strategos-sun-tzu-lencioni.git"
+Interactive_Lab = "https://skupriienko.github.io/strategos-sun-tzu-lencioni/"
+Issues = "https://github.com/skupriienko/strategos-sun-tzu-lencioni/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
