@@ -1,4 +1,4 @@
-"""CLI entrypoint for strategos-sun-tzu-lencioni."""
+"""CLI entrypoint for strategos."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from .models import LencioniMetrics, TerrainObjective
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="strategos-sun-tzu-lencioni",
+        prog="strategos",
         description="Strategic Engineering & Team Topology Engine",
     )
     sub = parser.add_subparsers(dest="command", required=True)

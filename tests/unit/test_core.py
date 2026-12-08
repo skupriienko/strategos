@@ -7,7 +7,7 @@ import hmac
 
 import pytest
 
-from strategos_sun_tzu_lencioni import (
+from strategos import (
     LencioniMetrics,
     TerrainObjective,
     allocate_force_concentration,

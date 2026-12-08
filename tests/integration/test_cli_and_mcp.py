@@ -6,8 +6,8 @@ import io
 import json
 from pathlib import Path
 
-from strategos_sun_tzu_lencioni.cli import main as cli_main
-from strategos_sun_tzu_lencioni.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
+from strategos.cli import main as cli_main
+from strategos.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
 
 
 def test_integration_cli_end_to_end(tmp_path: Path) -> None:

@@ -1,71 +1,107 @@
-# strategos-sun-tzu-lencioni
+# strategos
 
-[![CI](https://github.com/skupriienko/strategos-sun-tzu-lencioni/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/strategos-sun-tzu-lencioni/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
+![Version](https://img.shields.io/badge/version-0.1.1-blue.svg) [![CI](https://github.com/skupriienko/strategos/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/strategos/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg)
 
-Zero-dependency force-concentration allocator, team-health scorer, Conway isomorphism auditor, and strategy solver.
-
-## Why It Exists & Architecture
-
-Engineering organizations and multi-agent systems routinely misallocate effort across competing fronts while ignoring Conway's Law coupling and team dysfunction signals. `strategos-sun-tzu-lencioni` models force concentration, scores team health dimensions, audits architecture-org isomorphism, and evaluates strategic trade-offs.
-
-### Module Layout
-
-- `engine.py` — Core engines for force allocation, team-health scoring, Conway isomorphism auditing, and strategic framing.
-- `models.py` — Typed immutable reports and diagnostic structures.
-- `cli.py` & `mcp_server.py` — CLI (`allocate-force`, `lencioni-score`, `lumen-audit`, `looking-glass`) and MCP server.
+Engineering teams waste capacity when effort is spread thinly across non-bottleneck work and when team communication drifts from software architecture. `strategos` quantifies Sun Tzu bottleneck force-concentration, Lencioni 5-dysfunctions PR health, Conway's-Law isomorphism, and minimax payoff matrices.
 
 ## Installation
 
 ```bash
-pip install "git+https://github.com/skupriienko/strategos-sun-tzu-lencioni.git"
+pip install -e . --no-build-isolation --no-deps
 ```
 
-## Quickstart
+## Verified Quickstart
+
+### Python API (`examples/quickstart.py`)
+
+```python
+"""Quickstart example for strategos."""
+from strategos import (
+    LencioniMetrics,
+    TerrainObjective,
+    allocate_force_concentration,
+    audit_conway_isomorphism,
+    score_lencioni_health,
+    solve_looking_glass,
+)
+
+
+def main() -> None:
+    alloc = allocate_force_concentration(
+        objectives=[
+            TerrainObjective(name="checkout-latency", impact=9.0, bottleneck_factor=1.5, resistance=2.0),
+            TerrainObjective(name="docs-polish", impact=3.0, bottleneck_factor=0.8, resistance=1.0),
+        ],
+        budget=10.0,
+    )
+    assert alloc.allocated_budget <= 10.0
+
+    health = score_lencioni_health(LencioniMetrics(0.9, 0.85, 0.8, 0.85, 0.9))
+    assert health.healthy is True
+
+    conway = audit_conway_isomorphism(
+        comm_edges=[("team-a", "team-b")],
+        arch_edges=[("team-a", "team-b")],
+    )
+    assert conway.isomorphic is True
+
+    lg = solve_looking_glass({"harden": {"attack": 5.0, "idle": 3.0}, "ignore": {"attack": -4.0, "idle": 4.0}})
+    assert lg.best_strategy == "harden"
+    print("strategos quickstart passed:", lg.best_strategy, health.overall_score)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Run the verified example:
+
+```bash
+python examples/quickstart.py
+```
 
 ### CLI
 
 ```bash
-strategos-sun-tzu-lencioni allocate-force --input fronts.json
-strategos-sun-tzu-lencioni lencioni-score --input team.json
-strategos-sun-tzu-lencioni lumen-audit --input org_arch.json
+strategos --help
 ```
 
-Available CLI subcommands: `allocate-force`, `lencioni-score`, `lumen-audit`, `looking-glass`, `check-license`.
-
-### Python API
-
-```python
-from strategos_sun_tzu_lencioni.engine import score_lencioni_health
-
-report = score_lencioni_health({"trust": 0.8, "conflict": 0.7, "commitment": 0.75, "accountability": 0.65, "results": 0.85})
-print(report)
-```
+Available subcommands: `allocate-force`, `lencioni-score`, `lumen-audit`, `looking-glass`, `check-license`
 
 ### MCP Server (Stdio JSON-RPC 2.0)
 
 ```json
 {
   "mcpServers": {
-    "strategos-sun-tzu-lencioni": {
-      "command": "strategos-sun-tzu-lencioni-mcp",
+    "strategos": {
+      "command": "strategos-mcp",
       "args": []
     }
   }
 }
 ```
 
-Exposed MCP tools: `allocate_force_concentration`, `score_lencioni_health`, `audit_conway_isomorphism`, `solve_looking_glass`.
+## Technical Architecture & Specialist Reference
 
-All MCP tools communicate over newline-delimited JSON-RPC 2.0 on `stdio` with deterministic outputs and zero external network calls.
+Full technical specification: [docs/spec.md](docs/spec.md)
 
-## Development & Verification
+- `engine.py` — `allocate_force_concentration`, `score_lencioni_health`, `audit_conway_isomorphism`, `solve_looking_glass`.
+- `models.py` — `TerrainObjective`, `ForceAllocationReport`, `LencioniMetrics`, `LencioniReport`, `LumenReport`, `LookingGlassReport`.
+
+### Verification
 
 ```bash
 pytest -q
 ```
 
-See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+## When NOT to Use
+
+Do not use `strategos` for HR performance evaluations or real-time project-management ticket tracking.
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
 
 ## License
 
-Dual-licensed under **Apache-2.0** for open-source and **Community Seed** usage (`< 200` employees and `< $10M` annual revenue), and a commercial license for larger organizations. See [LICENSE](LICENSE) and [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) for details.
+Licensed under **Apache-2.0**. See [LICENSE](LICENSE) for details.

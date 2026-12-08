@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "strategos-sun-tzu-lencioni"
-version = "0.1.0"
-description = "Strategic Engineering Intelligence: Sun Tzu Force-Concentration, Lencioni 5-Dysfunctions PR Health, Conway's-Law Lumen Isomorphism, and Looking-Glass Payoff Solver"
+name = "strategos"
+version = "0.1.1"
+description = "Prevent misallocated engineering effort and team-architecture drift with Sun Tzu bottleneck force-concentration, Lencioni 5-dysfunctions health scoring, Conway's-Law isomorphism audits, and minimax payoff solving."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -35,20 +35,20 @@ classifiers = [
 dependencies = []
 
 [project.scripts]
-strategos-sun-tzu-lencioni = "strategos_sun_tzu_lencioni.cli:main"
-strategos-sun-tzu-lencioni-mcp = "strategos_sun_tzu_lencioni.mcp_server:main"
+strategos = "strategos.cli:main"
+strategos-mcp = "strategos.mcp_server:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/strategos-sun-tzu-lencioni"
-Repository = "https://github.com/skupriienko/strategos-sun-tzu-lencioni.git"
-Interactive_Lab = "https://skupriienko.github.io/strategos-sun-tzu-lencioni/"
-Issues = "https://github.com/skupriienko/strategos-sun-tzu-lencioni/issues"
+Homepage = "https://github.com/skupriienko/strategos"
+Repository = "https://github.com/skupriienko/strategos.git"
+Interactive_Lab = "https://skupriienko.github.io/strategos/"
+Issues = "https://github.com/skupriienko/strategos/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-strategos_sun_tzu_lencioni = ["py.typed"]
+strategos = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -65,3 +65,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.11"
 strict = true
 warn_unused_configs = true
+
+[tool.mutmut]
+paths_to_mutate = ["src/strategos"]
+tests_dir = ["tests"]

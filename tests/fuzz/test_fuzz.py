@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 
-from strategos_sun_tzu_lencioni import (
+from strategos import (
     TerrainObjective,
     allocate_force_concentration,
     audit_conway_isomorphism,
 )
-from strategos_sun_tzu_lencioni.mcp_server import MAX_FRAME_BYTES, handle_request
+from strategos.mcp_server import MAX_FRAME_BYTES, handle_request
 
 
 def test_fuzz_degenerate_objectives_and_graphs() -> None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from strategos_sun_tzu_lencioni import (
+from strategos import (
     LencioniMetrics,
     audit_conway_isomorphism,
     score_lencioni_health,

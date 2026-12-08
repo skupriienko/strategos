@@ -1,4 +1,4 @@
-"""Open-core dual-contour license guard for strategos-sun-tzu-lencioni."""
+"""Open-core dual-contour license guard for strategos."""
 
 from __future__ import annotations
 
