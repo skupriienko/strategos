@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=84.2.1"]
+requires = ["setuptools>=75.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "strategos"
-version = "0.1.1"
+version = "0.1.2"
 description = "Prevent misallocated engineering effort and team-architecture drift with Sun Tzu bottleneck force-concentration, Lencioni 5-dysfunctions health scoring, Conway's-Law isomorphism audits, and minimax payoff solving."
 readme = "README.md"
 authors = [
