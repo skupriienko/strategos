@@ -16,6 +16,7 @@ pip install -e . --no-build-isolation --no-deps
 
 ```python
 """Quickstart example for strategos."""
+
 from strategos import (
     LencioniMetrics,
     TerrainObjective,
@@ -29,7 +30,9 @@ from strategos import (
 def main() -> None:
     alloc = allocate_force_concentration(
         objectives=[
-            TerrainObjective(name="checkout-latency", impact=9.0, bottleneck_factor=1.5, resistance=2.0),
+            TerrainObjective(
+                name="checkout-latency", impact=9.0, bottleneck_factor=1.5, resistance=2.0
+            ),
             TerrainObjective(name="docs-polish", impact=3.0, bottleneck_factor=0.8, resistance=1.0),
         ],
         budget=10.0,
@@ -45,7 +48,9 @@ def main() -> None:
     )
     assert conway.isomorphic is True
 
-    lg = solve_looking_glass({"harden": {"attack": 5.0, "idle": 3.0}, "ignore": {"attack": -4.0, "idle": 4.0}})
+    lg = solve_looking_glass(
+        {"harden": {"attack": 5.0, "idle": 3.0}, "ignore": {"attack": -4.0, "idle": 4.0}}
+    )
     assert lg.best_strategy == "harden"
     print("strategos quickstart passed:", lg.best_strategy, health.overall_score)
 
