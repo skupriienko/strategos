@@ -4,13 +4,19 @@
 
 Engineering teams waste capacity when effort is spread thinly across non-bottleneck work and when team communication drifts from software architecture. `strategos` quantifies Sun Tzu bottleneck force-concentration, Lencioni 5-dysfunctions PR health, Conway's-Law isomorphism, and minimax payoff matrices.
 
+## The Problem Effort Spread & Conway Drift
+
+Engineering teams waste capacity when effort is spread thinly across non-bottleneck work and when team communication drifts from software architecture. `strategos` quantifies Sun Tzu bottleneck force-concentration, Lencioni 5-dysfunctions PR health, Conway's-Law isomorphism, and minimax payoff matrices.
+
 ## Installation
 
 ```bash
 pip install -e . --no-build-isolation --no-deps
 ```
 
-## Verified Quickstart
+## Quickstart
+
+Deterministic `strategos` workflows and examples for **Quickstart** are documented below.
 
 ### Python API (`examples/quickstart.py`)
 
@@ -98,6 +104,17 @@ Full technical specification: [docs/spec.md](docs/spec.md)
 ```bash
 pytest -q
 ```
+
+## Competitive Comparison Matrix
+
+| Capability | `strategos` | Spreadsheets / PM Suites | Generic LLM Prompts |
+| :--- | :--- | :--- | :--- |
+| Deterministic bottleneck allocation | Yes (zero-dep math) | Manual | Non-deterministic |
+| Conway's-Law edge isomorphism | Yes | No | Unreliable |
+| Minimax payoff solver | Yes | Manual formulas | Hallucination-prone |
+| Stdio MCP server | Yes (`strategos-mcp`) | No | N/A |
+
+See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## When NOT to Use
 
