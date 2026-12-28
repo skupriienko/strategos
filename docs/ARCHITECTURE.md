@@ -1,86 +1,110 @@
 # Architecture: strategos
 
-## Dual-Plane Pipeline
-```text
-[CLI / MCP / Python API] -> [Validation & Typed Models (models.py)] -> [Deterministic Engine (engine.py)] -> [JSON / Typed Report]
-```
-- **`models.py`**: `TerrainObjective`, `ForceAllocationReport`, `LencioniMetrics`, `LencioniReport`, `LumenReport`, `LookingGlassReport`.
-- **`engine.py`**: `allocate_force_concentration`, `score_lencioni_health`, `audit_conway_isomorphism`, `solve_looking_glass`.
-- **Transport**: Zero-dependency Python CLI (`strategos`) and Stdio JSON-RPC 2.0 MCP server (`strategos-mcp`).
+This document specifies the internal architecture, Sun Tzu bottleneck force-concentration allocator, Lencioni 5-dysfunctions PR health scorer, Conway's-Law isomorphism auditor, minimax payoff solver, CLI/MCP interfaces, and AIAG-VDA FMEA for `strategos` (`v0.1.2`).
 
-## AIAG-VDA FMEA (Top Failure Modes)
-| Failure Mode | Impact | S | O | D | RPN | Mitigation |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| Negative or zero budget passed to `allocate_force_concentration` | Invalid allocation | 6 | 3 | 3 | 54 | Validate bounds in model/engine before normalization |
-| Empty payoff matrix in `solve_looking_glass` | Crash / undefined strategy | 7 | 2 | 3 | 42 | Explicit precondition guard returning error |
-| Mismatched edge node IDs in `audit_conway_isomorphism` | Skewed drift score | 5 | 4 | 4 | 80 | Set-normalization and explicit edge reporting |
-## Detailed Architecture: `strategos`
+---
 
-### Dual-Plane Execution Pipeline
+## 1. Architectural Overview
+
+`strategos` is a **zero-runtime-dependency Python (`>=3.11`) strategic engineering and team-architecture auditor** (`dependencies = []` in `pyproject.toml`). It combines four deterministic mathematical checks inside `engine.py`—resource force-concentration, team health scoring, socio-technical graph isomorphism, and minimax strategy selection—exposed over CLI (`strategos`), Python SDK, and Stdio JSON-RPC 2.0 MCP (`strategos-mcp`).
+
+---
+
+## 2. End-to-End Strategic Audit Pipeline
+
 ```text
-+-------------------------------------------------------------------+
-|  Caller Layer: CLI (`strategos`) | Python API | MCP (`strategos-mcp`)   |
-+-------------------------------------------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------------+
-|  Plane 1: Input Validation & Schema Normalization                 |
-|  - Strict typed contracts, empty-input guards, range bounds       |
-|  - Zero-egress local execution (no external network telemetry)    |
-+-------------------------------------------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------------+
-|  Plane 2: Deterministic Core Engine                               |
-|  - Reproducible pure-Python stdlib (and Safe Rust where present)  |
-|  - Identical output for identical input across OS/Python versions |
-+-------------------------------------------------------------------+
-                               |
-                               v
-+-------------------------------------------------------------------+
-|  Output Layer: Typed Report | JSON | Non-Zero CI Exit Codes       |
-+-------------------------------------------------------------------+
+  +----------------------------+     +----------------------------+
+  | TerrainObjectives / Budget | --> | cli.py (strategos) /       |
+  | LencioniMetrics / Edges    |     | mcp_server.py (Stdio MCP)  |
+  | Payoff Matrix              |     +----------------------------+
+  +----------------------------+                   |
+                                                  v
+          +-------------------+-------------------+-------------------+
+          v                   v                   v                   v
+  +---------------+   +---------------+   +---------------+   +---------------+
+  | allocate_     |   | score_        |   | audit_conway_ |   | solve_        |
+  | force_        |   | lencioni_     |   | isomorphism() |   | looking_glass |
+  | concentration |   | health()      |   | Comm vs Arch  |   | Minimax       |
+  | () Bottleneck |   | 5-axis score  |   | edge match    |   | payoff matrix |
+  +-------+-------+   +-------+-------+   +-------+-------+   +-------+-------+
+          |                   |                   |                   |
+          +-------------------+-------------------+-------------------+
+                                                  |
+                                                  v
+                                     +----------------------------+
+                                     | models.py + license_guard  |
+                                     | Typed Dataclass Reports    |
+                                     | Deterministic JSON Verdict |
+                                     +----------------------------+
 ```
 
-### Module Boundaries & Parity Invariants
-- **Input Plane:** Parses CLI flags, JSON/YAML payloads, or MCP tool calls into validated domain models before computation.
-- **Engine Plane:** Performs pure, side-effect-free calculations with explicit boundary guards and deterministic ordering.
-- **Transport Plane:** Exposes identical semantics across Python API, CLI subcommands, and Stdio JSON-RPC 2.0 MCP tools.
-- **Zero-Egress Guarantee:** No outbound network calls, cloud uploads, or telemetry beacons during validation or analysis.
-- **Fallback Parity:** Where an optional Pure Safe Rust accelerator exists, the pure-Python path maintains exact contract parity.
+---
 
-### Operational Flow
-1. Receive structured input via CLI, Python SDK, or MCP JSON-RPC `tools/call`.
-2. Normalize fields, validate preconditions, and reject malformed payloads early.
-3. Execute deterministic analysis or gate evaluation.
-4. Emit structured JSON or typed dataclasses with reproducible diagnostics.
-5. Return exit code `0` on clean pass or non-zero on gate violation / invalid input.
+## 3. Core Module Responsibilities (`src/strategos/`)
 
-### Benchmarks & Performance Envelope
-| Operation Class | Runtime Target | Memory Profile | Determinism |
-| :--- | :--- | :--- | :--- |
-| Single-payload validation | `< 5 ms` (local stdlib) | O(n) bounded | 100% deterministic |
-| Batch directory/list scan | Linear in input size | Streaming / bounded | Order-invariant |
-| MCP stdio round-trip | `< 10 ms` overhead | Stateless per call | Exact JSON-RPC 2.0 |
+| Module | Key Symbols / Responsibility |
+| :--- | :--- |
+| `src/strategos/engine.py` | Implements `allocate_force_concentration()`, `score_lencioni_health()`, `audit_conway_isomorphism()`, and `solve_looking_glass()`. |
+| `src/strategos/models.py` | Typed dataclasses: `TerrainObjective`, `ForceAllocationReport`, `LencioniMetrics`, `LencioniReport`, `LumenReport`, `LookingGlassReport`. |
+| `src/strategos/cli.py` | `strategos` CLI entrypoint (`allocate-force`, `lencioni-score`, `lumen-audit`, `looking-glass`, `check-license`). |
+| `src/strategos/mcp_server.py` | `strategos-mcp` Stdio JSON-RPC 2.0 server exposing all four strategic analysis tools. |
+| `src/strategos/license_guard.py` | License check helper (`Apache-2.0`). |
 
-### AIAG-VDA FMEA (Failure Modes & Effects Analysis)
-| # | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | Empty or missing input payload | Crash or misleading pass | 6 | 3 | 2 | 36 | Explicit precondition guard with typed error |
-| 2 | Out-of-range numeric parameter | Skewed score / NaN | 7 | 3 | 3 | 63 | Validate bounds before normalization/division |
-| 3 | Non-UTF-8 or malformed JSON/text | Unhandled decode exception | 5 | 3 | 2 | 30 | Strict UTF-8 / JSON parse boundary with clean message |
-| 4 | Unbounded graph/tree traversal | High latency or recursion limit | 7 | 2 | 2 | 28 | Visited-set tracking and explicit depth caps |
-| 5 | Optional Rust binary unavailable | Degraded throughput | 3 | 4 | 2 | 24 | Seamless exact-parity pure-Python fallback |
-| 6 | MCP response exceeds character cap | Truncated agent context | 5 | 3 | 2 | 30 | Bounded summary serialization |
+---
 
-### Verification Checklist
-- [x] Zero external Python runtime dependencies (where applicable)
-- [x] Deterministic output across repeated invocations
-- [x] Documented `When NOT to Use` boundaries in `README.md`
-- [x] Stdio MCP / CLI / API contract alignment
+## 4. Analytical Capabilities & Invariants
 
-### Security & Privacy Posture
-- All processing happens strictly in-memory or on explicitly requested local paths.
-- No credentials, API keys, or external endpoints are required for core execution.
-- Safe defaults fail closed on invalid schema inputs rather than silently coercing.
-- Suitable for air-gapped CI/CD runners and local developer workstations.
+1. **Force Concentration (`allocate_force_concentration`):** Allocates bounded engineering `budget` proportionally to `impact`, `bottleneck_factor`, and `resistance` while strictly enforcing `allocated_budget <= budget`.
+2. **Lencioni Health (`score_lencioni_health`):** Scores five team-health dimensions (trust, conflict, commitment, accountability, results) into a deterministic `overall_score` and `healthy` flag.
+3. **Conway's-Law Isomorphism (`audit_conway_isomorphism`):** Compares communication edges (`comm_edges`) against architecture edges (`arch_edges`) to detect socio-technical drift (`isomorphic: bool`).
+4. **Looking-Glass Minimax (`solve_looking_glass`):** Selects the strategy maximizing the worst-case payoff across adversarial/environmental states (`best_strategy`).
+
+---
+
+## 5. AIAG-VDA Failure Mode & Effects Analysis (FMEA)
+
+| Failure Mode | Potential Effect | Root Cause | Severity | Mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Budget overrun | Overcommitted roadmap | Unbounded allocation math | High | Hard `allocated_budget <= budget` invariant | Quickstart + unit tests |
+| Undetected Conway drift | Tightly coupled silos | Divergent comm/arch edges | High | `audit_conway_isomorphism()` | Graph fixture tests |
+| Non-deterministic strategy | Unrepeatable planning | Unbounded heuristic search | Medium | Deterministic minimax payoff solver | Matrix unit tests |
+| Misuse for HR scoring | Unethical evaluation | Treating scores as personal KPIs | High | Explicit `When NOT to Use` policy | README + doc review |
+| Empty payoff matrix | Index/value error | Missing strategy row | Medium | Input validation in `engine.py` | Edge-case tests |
+| Invalid CLI JSON payload | Unhandled crash | Malformed input | Low | Explicit error reporting | CLI tests |
+
+---
+
+## 6. Exit Codes & Integration
+
+| Exit Code | Meaning | Action |
+| :--- | :--- | :--- |
+| `0` | Strategic analysis completed cleanly | Consume JSON report |
+| `1` | Input or modeling constraint failure | Inspect diagnostics JSON |
+| `2` | Invalid CLI flag or subcommand | Run `strategos --help` |
+
+---
+
+## 7. Related Documentation
+
+- [README](../README.md) — overview, quickstart, CLI/MCP, and competitive matrix
+- [Specification](spec.md) — formal contract
+- [Quickstart Example](../examples/quickstart.py) — runnable end-to-end script
+- [Competitive Research](COMPETITIVE_RESEARCH.md) — comparison vs `Gambit`, `Nashpy`, `Team Topologies`, and `OnlineWardleyMaps`
+
+## 8. Operational Constraints
+
+- Zero runtime Python dependencies (`dependencies = []`, Python `>=3.11`).
+- Offline deterministic execution: does not track tickets or perform HR performance evaluations.
+- Strict `mypy` typing (`strict = true`) and `ruff` linting configured in `pyproject.toml`.
+- Licensed under **Apache-2.0** (`LICENSE`).
+
+## 9. Verification Summary
+
+- Run `pytest -q` and `mypy src/strategos` to verify all four analytical engines and strict types.
+- Run `python examples/quickstart.py` to verify force allocation, Lencioni scoring, Conway audit, and minimax solving.
+
+## 10. Supported CLI Subcommands
+
+- `strategos allocate-force`, `strategos lencioni-score`, `strategos lumen-audit`, `strategos looking-glass`, `strategos check-license`.
+- Zero outbound network calls during any analysis; safe for air-gapped planning environments.
+- Refer to `docs/spec.md` for complete threshold defaults and schema contracts.

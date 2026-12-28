@@ -16,7 +16,7 @@ pip install -e . --no-build-isolation --no-deps
 
 ## Quickstart
 
-Deterministic `strategos` workflows and examples for **Quickstart** are documented below.
+Run `strategos` via the Python API, CLI, or MCP server.
 
 ### Python API (`examples/quickstart.py`)
 
@@ -107,12 +107,14 @@ pytest -q
 
 ## Competitive Comparison Matrix
 
-| Capability | `strategos` | Spreadsheets / PM Suites | Generic LLM Prompts |
-| :--- | :--- | :--- | :--- |
-| Deterministic bottleneck allocation | Yes (zero-dep math) | Manual | Non-deterministic |
-| Conway's-Law edge isomorphism | Yes | No | Unreliable |
-| Minimax payoff solver | Yes | Manual formulas | Hallucination-prone |
-| Stdio MCP server | Yes (`strategos-mcp`) | No | N/A |
+| Capability | `strategos` | `Gambit` (`pygambit`) | `Nashpy` | `Team Topologies` Kit | `OnlineWardleyMaps` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Bottleneck force-concentration | Built-in | No | No | Manual | Visual only |
+| Lencioni 5-dysfunctions score | Built-in | No | No | Manual | No |
+| Conway's-Law isomorphism audit | Built-in | No | No | Qualitative | No |
+| Minimax payoff solver | Built-in | Full Nash/QRE | 2-player Nash | No | No |
+| Stdio MCP server | Built-in (`strategos-mcp`) | No | No | No | No |
+| Runtime dependencies | `0` (stdlib) | C++ core | NumPy/SciPy | Templates | Web app |
 
 See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
